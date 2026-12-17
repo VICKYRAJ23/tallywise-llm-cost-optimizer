@@ -1,5 +1,7 @@
 # Tallywise
 
+[Live calculator](https://tallywise-llm-cost-optimizer.onrender.com/) · [24-second screenshot walkthrough](demo.mp4) · [CI](https://github.com/VICKYRAJ23/tallywise-llm-cost-optimizer/actions)
+
 Tallywise helps an engineering lead compare API costs before changing models. Enter monthly workload volumes, choose a quality floor and compare model replacement with routing, batching and caching.
 
 ## Run
@@ -20,4 +22,4 @@ To deploy, use a single Node 24 service with a persistent volume. Set HOST to 0.
 
 [Desktop](estimate.png) · [Comparison](comparison.png) · [Mobile](mobile.png)
 
-Local development build. No hosted URL or demo recording yet. Transactional delivery, hosted CI and live LLM intake remain unverified. The price snapshot and task tiers require final release review.
+The free preview may sleep when idle. Manual comparison and portable public reports work without keys. Transactional email and live LLM intake are disabled in the preview. The price snapshot and task tiers require final release review.
