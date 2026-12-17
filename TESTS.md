@@ -6,3 +6,5 @@ Run node smoke.mjs against the local server with AI disabled. It creates a synth
 
 Manual browser checks covered a second workload, reopening a report and the 390-pixel viewport. They did not test external delivery.
 links.test.mjs exercises twelve-row portable snapshots, exclusion of private fields and malformed payload rejection. cost.test.mjs also checks that a below-floor model cannot win on price. Run npm test.
+
+providers.test.mjs uses injected offline stubs to check mandatory inference metadata, stripping of extra fields, service outages, email payload and delivery failure. Run npm test. No provider is contacted.

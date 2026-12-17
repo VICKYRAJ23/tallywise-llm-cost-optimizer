@@ -3,7 +3,8 @@ import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {randomUUID,createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {validate,prompt} from './intake.mjs';
+import {extract,deliver} from './providers.mjs';
+import {validate} from './intake.mjs';
 import {estimate} from './cost.mjs';
 import {catalog} from './catalog.mjs';
 const env=process.env, db=new DatabaseSync(env.DB_PATH||'meter.db');
@@ -48,17 +49,15 @@ const app=createServer(async(req,res)=>{
  if(path==='/intake'){
  if(typeof b.text!=='string'||b.text.length>1600||!env.OPENAI_API_KEY)return send(400,{error:'Use the manual fields. AI intake is unavailable or the description is too long.'});
  if(count('ai:'+Math.floor(now/86400000))>50)return send(429,{error:'Daily AI limit reached. Use the manual fields.'});
- const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-6-luna',max_completion_tokens:1600,response_format:{type:'json_object'},messages:[{role:'system',content:prompt},{role:'user',content:b.text}]})});
- const answer=JSON.parse((await r.json()).choices[0].message.content);
- return send(200,{rows:validate(answer.rows)});
+ return send(200,{rows:await extract(fetch,env.OPENAI_API_KEY,b.text)});
+
  }
  if(path==='/lead'){
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)||b.email.length>254||!(env.RENDER?decode(b.id):db.prepare('SELECT id FROM reports WHERE id=?').get(b.id)))throw Error();
+ if(typeof b.email!=='string'||typeof b.id!=='string'||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)||b.email.length>254||!(env.RENDER?decode(b.id):db.prepare('SELECT id FROM reports WHERE id=?').get(b.id)))throw Error();
  if(count('email:'+ip+Math.floor(now/86400000))>5)return send(429,{error:'Daily email limit reached.'});
  if(!env.RESEND_API_KEY||!env.FROM)return send(503,{error:'Email delivery is not configured. Copy your report link instead.'});
  const url=origin+'/r/'+b.id;
- const reply=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:env.FROM,to:[b.email],subject:'Your Tallywise report',text:'Open your cost comparison at '+url})});
- if(!reply.ok)throw Error();
+ await deliver(fetch,env.RESEND_API_KEY,env.FROM,b.email,url);
  db.prepare('INSERT INTO leads VALUES(?,?,?,?,?,?)').run(randomUUID(),b.email,...['company','role','band','interest'].map(k=>String(b[k]||'').slice(0,120)));
  return send(200,{ok:true});
  }

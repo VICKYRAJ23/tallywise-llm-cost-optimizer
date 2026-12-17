@@ -4,3 +4,5 @@
 **Learned:** The public response can be tested for contact data separately from the email delivery path.
 **Stuck on:** Live integrations, customer interviews and deployment.
 **Tomorrow:** Proposed focus is invoice reconciliation and pricing review.
+
+**Later on December 17** Published the free Render preview. Reopened a public report with matching totals. Reserved mobile form space after Lighthouse identified a layout shift. The repeat audit scored 100 in performance, accessibility and best practices. Added offline provider checks and required inference flags for AI input. Live integrations and interviews remain open.
