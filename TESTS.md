@@ -8,3 +8,5 @@ Manual browser checks covered a second workload, reopening a report and the 390-
 links.test.mjs exercises twelve-row portable snapshots, exclusion of private fields and malformed payload rejection. cost.test.mjs also checks that a below-floor model cannot win on price. Run npm test.
 
 providers.test.mjs uses injected offline stubs to check mandatory inference metadata, stripping of extra fields, service outages, email payload and delivery failure. Run npm test. No provider is contacted.
+
+local.test.mjs covers two-workload parsing, numeric units, missing monthly counts, on-device model cleanup and review metadata. store.test.mjs exercises concurrent quotas, re-opening storage, rollover and lead recording on SQLite and optionally PostgreSQL. Run npm test. CI uses a disposable PostgreSQL 16 service. TEST_DATABASE_URL must only point at a dedicated test database.

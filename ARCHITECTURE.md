@@ -17,3 +17,9 @@ At 10,000 reports per day, move reports to managed Postgres, set expiration wind
 ## Free Render preview
 
 Render uses compressed versioned public URLs instead of SQLite report IDs. Links disclose workload data and estimates are recalculated at current catalogue rates. Decoding limits compressed length and expanded bytes, then validates the entire array. Public URLs are editable. The free instance has transient local storage, so leave provider credentials unset until durable lead and quota storage are configured. Never rely on a transient counter for a paid key.
+
+## Storage and intake revision
+
+PostgreSQL uses a single conditional upsert per reservation. Limits apply before provider calls, including failed attempts. Expired windows and contact rows over 30 days old are removed on the next hourly cleanup triggered by a request. A lead is recorded before delivery with pending, accepted, failed or interest-only status. An accepted message still requires inbox verification. No contact detail goes into the report URL.
+
+An installed browser LanguageModel can perform extraction without a server API call. No model download is initiated. A 12-second abort signal limits the session. The server path is gated by persistent storage on Render. Basic monthly parsing is explicitly labelled and the user reviews all inferred fields before calculation.

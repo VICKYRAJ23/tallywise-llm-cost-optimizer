@@ -23,3 +23,7 @@ To deploy, use a single Node 24 service with a persistent volume. Set HOST to 0.
 [Desktop](estimate.png) · [Comparison](comparison.png) · [Mobile](mobile.png)
 
 The free preview may sleep when idle. Manual comparison and portable public reports work without keys. Transactional email and live LLM intake are disabled in the preview. The price snapshot and task tiers require final release review.
+
+## Deployment configuration
+
+Use Node 24 and set DATABASE_URL to a private PostgreSQL connection for durable quotas and contact records on Render. The service creates its own tables. Without that URL the Render preview uses portable report links and disables lead submission, remote AI and email. With storage but no email provider it can record explicitly requested follow-ups. Configure FROM and RESEND_API_KEY for transactional delivery and OPENAI_API_KEY for server extraction. No keys are required for the installed browser model or basic monthly parser. Check /capabilities for feature flags. Credentials belong only in hosting environment settings.
