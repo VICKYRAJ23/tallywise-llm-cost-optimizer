@@ -1,0 +1,23 @@
+# Tallywise
+
+Tallywise helps an engineering lead compare API costs before changing models. Enter monthly workload volumes, choose a quality floor and compare model replacement with routing, batching and caching.
+
+## Run
+
+Use Node 24. Run `npm ci` then `npm start` and open http://127.0.0.1:3030. Manual estimates work without any key. The prefilled example is synthetic. Run `npm test`, `npm run lint` and `npm run typecheck`. With the server running and no API keys configured, run `node smoke.mjs`.
+
+To deploy, use a single Node 24 service with a persistent volume. Set HOST to 0.0.0.0, PORT to the assigned port, DB_PATH to a writable path on the volume, and PUBLIC_URL to the HTTPS origin without a trailing slash. Run npm ci at build time and npm start at launch. Set OPENAI_API_KEY for intake and RESEND_API_KEY plus FROM for email only after verifying the sender domain. Use a dedicated, capped API project. Never commit secrets. Enable proxy-level request limits before external use.
+
+## Decisions
+
+1. Keep manual entry functional during an AI outage. The server validates suggested fields and the visitor can change them before calculation.
+2. Prefer a conservative estimate over stacking cache and batch discounts on one request.
+3. Use one process with SQLite for simple durable storage. Multiple replicas would need a shared database and shared rate counters.
+4. Keep lead records separate from public numeric inputs. Anyone with a link can see the workload, so share only non-confidential inputs.
+5. Compare full replacement and partial routing as alternatives. The fixed 30% routing share is a sensitivity test that needs a workload-specific evaluation.
+
+## Preview
+
+[Desktop](estimate.png) · [Comparison](comparison.png) · [Mobile](mobile.png)
+
+Local development build. No hosted URL or demo recording yet. Transactional delivery, hosted CI and live LLM intake remain unverified. The price snapshot and task tiers require final release review.

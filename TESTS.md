@@ -1,0 +1,7 @@
+# Checks
+
+Run npm test on Node 24. All 14 cases live in cost.test.mjs. The cost cases cover base spend, full replacement, batch exclusion of cache, partial batching, zero requests, routing, committed capacity, negative token counts, invalid batch share and savings reconciliation. Intake cases reject unknown model names, invented inference keys and string counts, and remove unrecognised private metadata.
+
+Run node smoke.mjs against the local server with AI disabled. It creates a synthetic report, loads HTML, JSON and PNG, checks for a leaked email and expects the AI fallback. It never sends mail.
+
+Manual browser checks covered a second workload, reopening a report and the 390-pixel viewport. They did not test external delivery.

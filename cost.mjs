@@ -11,7 +11,7 @@ export function estimate(line, catalog) {
    const batch=m.batch==null?0:delay;
    const batchSaving=base*batch*(1-(m.batch??1));
    const cacheSaving=m.cached==null||input*repeat<(m.minimum??0)?0:
-    requests*(1-batch)*input*repeat*(m.input-m.cached)/1e6;
+    requests*(1-batch)*input*repeat*Math.max(0,m.input-(m.write==null?m.cached:.9*m.cached+.1*m.write))/1e6;
    return {id:m.id,base,batchSaving,cacheSaving,cost:base-batchSaving-cacheSaving};
  };
  const baseline=quote(original);
