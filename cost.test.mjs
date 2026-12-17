@@ -19,3 +19,8 @@ test('reject invented model',()=>assert.throws(()=>validate([{...row,current:'mi
 test('reject inferred unknown key',()=>assert.throws(()=>validate([{...row,inferred:['email']}])));
 test('strip private metadata',()=>assert.equal(validate([{...row,email:'private'}])[0].email,undefined));
 test('reject string count',()=>assert.throws(()=>validate([{...row,requests:'1'}])));
+test('a cheaper but below-floor baseline cannot win',()=>{
+ const result=run({current:'b',floor:3});
+ assert.equal(result.recommendation,'a');
+ assert.equal(result.annualSaving,-192);
+});

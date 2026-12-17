@@ -16,10 +16,12 @@ export function estimate(line, catalog) {
  };
  const baseline=quote(original);
  const options=catalog.filter(m=>m.tiers[task]>=floor).map(quote).sort((a,b)=>a.cost-b.cost);
- const best=options[0]?.cost<baseline.cost?options[0]:baseline;
+ const eligible=original.tiers[task]>=floor;
+ if(!options.length)throw Error('No qualifying model');
+ const best=!eligible||options[0].cost<baseline.cost?options[0]:baseline;
  const easy=catalog.filter(m=>m.tiers[task]>=1).map(quote).sort((a,b)=>a.cost-b.cost)[0];
  const routed=baseline.cost*.7+easy.cost*.3;
- const route=floor<3&&routed<best.cost;
+ const route=eligible&&floor<3&&routed<best.cost;
  const chosen=route?baseline:best;
  const cost=route?routed:best.cost;
  return {monthly:baseline.base,cost,annualSaving:12*(baseline.base-cost),capacityScenario:cost*.8,
