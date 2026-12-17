@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {estimate} from './cost.mjs';
+const models=[{id:'a',input:10,output:20,cached:2,batch:.5,tiers:{chat:3}},{id:'b',input:2,output:4,tiers:{chat:1}}];
+const run=(o={})=>estimate({requests:1000,input:1000,output:500,repeat:0,delay:0,task:'chat',floor:3,current:'a',...o},models);
+test('monthly',()=>assert.equal(run().monthly,20));
+test('replacement',()=>assert.equal(run({floor:1}).cost,4));
+test('batch excludes cache',()=>assert.equal(run({delay:1,repeat:1}).cost,10));
+test('mixed',()=>assert.equal(run({delay:.5,repeat:1}).cost,11));
+test('zero',()=>assert.equal(run({requests:0}).cost,0));
+test('alternative route',()=>assert.equal(run({floor:2}).cost,15.2));
+test('capacity scenario',()=>assert.equal(run().capacityScenario,16));
+test('negative input',()=>assert.throws(()=>run({input:-1})));
+test('bad batch',()=>assert.throws(()=>run({delay:2})));
+test('savings reconcile',()=>{const r=run({floor:1,delay:.4,repeat:.8});assert.equal(Object.values(r.savings).reduce((a,b)=>a+b),r.monthly-r.cost)});
